@@ -945,7 +945,7 @@ function etoroSince(){const e=S.etoro;return e&&e.p&&e.p[0]?new Date(e.p[0][0]*1
 /* v4.17: eToro-Cockpit als eigene Hub-Seite (#hub&...&view=etoro, optional &rot=30 zum Abwechseln) */
 S.hubView=(HP.get("view")||"home").toLowerCase();
 if(HUB){const rot=+HP.get("rot");if(rot>=10)setInterval(()=>{S.hubView=S.hubView==="etoro"?"home":"etoro";render()},rot*1000);
-  document.addEventListener("click",ev=>{if(HP.get("view")==="etoro"&&!rot)return;if(ev.target.closest(".hdepot")){S.hubView="etoro";render()}else if(ev.target.closest(".ehub")){S.hubView="home";render()}})}
+  document.addEventListener("click",ev=>{if(HP.get("view")==="etoro"&&!rot)return;if(ev.target.closest(".hdepot")){S.hubView="etoro";render();clearTimeout(S.ehT);S.ehT=setTimeout(()=>{if(!HP.get("view")){S.hubView="home";render()}},120000)}else if(ev.target.closest(".ehub")){S.hubView="home";render()}})}
 function etoroHubHTML(){const e=S.etoro,n=new Date();const head=`<div class="ehtop"><b id="time">${n.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}</b><span>${ic("trend",26,2)} eToro-Cockpit</span><small>${e?"Stand "+new Date(e.t*1000).toLocaleString("de-DE",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):""}</small></div>`;
   if(!e)return`<div class="ehub">${head}<div class="hnone">Noch keine eToro-Daten in Homey.</div></div>`;
   const I=etoroIdx(),tot=etoroChg(),ys=I.map(p=>p[1]),lo=Math.min(...ys,0),hi=Math.max(...ys,0),col=pcCol(tot&&tot.pc);
@@ -1037,7 +1037,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"&&!sandboxed){navig
 let idleT;const backHome=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(TAB!=="home"&&!S.modal){TAB="home";render()}},120000)};
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,backHome,{passive:true}));
 /* Automatisches Update: prüft alle 10 Minuten, ob auf GitHub eine neuere Version liegt */
-const APP_VER="4.17";
+const APP_VER="4.18";
 function checkUpdate(){if(sandboxed||location.protocol!=="https:")return;fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/APP_VER="([\d.]+)"/);if(m&&m[1]!==APP_VER&&!S.modal){location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,600000);
 render();tick();setInterval(tick,15000);applyWake();

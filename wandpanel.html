@@ -645,6 +645,7 @@ async function loadDaily(){
   {const gd=gridDev();if(gd&&gd.caps&&gd.caps.measure_power){try{S.hourly.grid=integrate(await insightsToday(gd.id,"measure_power"))}catch(e){}}}
   for(const key of ["imp","exp"]){const cap=gm[key];if(!cap)continue;try{const v=await insightsToday(gm.g.id,cap);const cur=gm.g.caps[cap]&&gm.g.caps[cap].value;if(v.length&&typeof cur==="number")GRID[key]=Math.max(0,cur-v[0].v);ok++}catch(e){err=e.message}}
   if(hc){try{const v=await insightsToday(hc.d.id,hc.cap);const Hh=integrate(v);S.hourly.house=Hh;GRID.house=Hh.reduce((a,b)=>a+b,0)/1000;ok++}catch(e){err=e.message;S.hErr.push("Haus: "+e.message)}}else S.hErr.push("Haus: keine Quelle")
+  if((S.pvWh||0)<1&&pvNow()>20&&new Date().getHours()>=10){S.hErr.push(`Solar: Verlauf leer (${S.pvSrc}, Modus ${INS_MODE||"?"}), neuer Versuch`);ok=0}
   S.daily=ok?"ok":"fail";S.dailyErr=err;applyDaily();render();
 }
 const fE=k=>k==null?"–":k<1?`${Math.round(k*1000)} Wh`:`${k.toFixed(2).replace(".",",")} kWh`;
@@ -1037,7 +1038,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"&&!sandboxed){navig
 let idleT;const backHome=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(TAB!=="home"&&!S.modal){TAB="home";render()}},120000)};
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,backHome,{passive:true}));
 /* Automatisches Update: prüft alle 10 Minuten, ob auf GitHub eine neuere Version liegt */
-const APP_VER="4.18";
+const APP_VER="4.19";
 function checkUpdate(){if(sandboxed||location.protocol!=="https:")return;fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/APP_VER="([\d.]+)"/);if(m&&m[1]!==APP_VER&&!S.modal){location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,600000);
 render();tick();setInterval(tick,15000);applyWake();

@@ -657,7 +657,7 @@ function dayTotals(){
   const viaMeter=imp!=null?Math.max(0,imp+sol-(exp||0)-(GRID.chg||0)+(GRID.dis||0)):null,gc=gridCheck();
   const house=GRID.house!=null?GRID.house:viaMeter;
   const cons=S.devices.filter(d=>!d.gen&&(d.z!=="Heim"||d.t==="socket")&&d.kwh!=null);
-  const plugUse=cons.reduce((a,d)=>a+d.kwh,0);return{sol,use:house!=null?house:plugUse,house,plugUse,imp,exp,cons:cons.sort((a,b)=>b.kwh-a.kwh),ready:S.daily==="ok"||S.daily==="demo"};
+  const plugUse=cons.reduce((a,d)=>a+d.kwh,0);return{sol,use:house!=null?(viaMeter!=null?Math.max(house,viaMeter):house):plugUse,house,plugUse,imp,exp,cons:cons.sort((a,b)=>b.kwh-a.kwh),ready:S.daily==="ok"||S.daily==="demo"};
 }
 const kpi=(k,color,label)=>{const [v,u]=eParts(k);return`<div class="kpi"><b style="color:${color}">${v}<small>${u}</small></b><span>${label}</span></div>`};
 const WMO=(c,day)=>c===0?[day===0?"moon":"sun",day===0?"Klar":"Sonnig"]:c<=2?[day===0?"moon":"sun","Leicht bewölkt"]:c<=48?["cloud","Bewölkt"]:c<=67||c>=80?["rain","Regen"]:["cloud","Wechselhaft"];
@@ -958,7 +958,7 @@ function etoroHubHTML(){const e=S.etoro,n=new Date();const head=`<div class="eht
    <div class="ehchart"><div class="hdy"><span>${fPc(hi)}</span><span>${fPc(lo)}</span></div><div class="hdline">${I.length>1?etoroSpark(800,300,I,col):""}</div></div>
    <div class="ehpos"><div class="ehph"><span>Positionen</span><span>Anteil am Depot</span><span>Gewinn/Verlust</span></div>${rows||'<div class="hnone">Keine Positionsdaten</div>'}</div>
    <div class="ehnote">Rendite ohne Ein- und Auszahlungen · nur Prozentwerte</div></div>`}
-function hubDepotCard(){const e=S.etoro;const head=`<div class="hl" style="--acc:#8fb4ff">${ic("trend",22,2)}<span>eToro-Depot · Rendite</span></div>`;if(!e)return head+`<div class="hnone">Noch keine Daten</div>`;
+function hubDepotCard(){const e=S.etoro;const head=`<div class="hl" style="--acc:#8fb4ff">${ic("trend",22,2)}<span>eToro-Depot · Rendite</span>${e&&e.t?`<small style="margin-left:auto;opacity:.6;font-size:.7em;text-transform:none;letter-spacing:0">Stand ${new Date(e.t*1000).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})}</small>`:""}</div>`;if(!e)return head+`<div class="hnone">Noch keine Daten</div>`;
   const I=etoroIdx(),tot=etoroChg(),d1=etoroChg(1),d7=etoroChg(7),ys=I.map(p=>p[1]),lo=Math.min(...ys,0),hi=Math.max(...ys,0),col=pcCol(tot&&tot.pc);
   const k=(lab,c)=>`<span><small>${lab}</small><b style="color:${pcCol(c&&c.pc)}">${fPc(c&&c.pc)}</b></span>`;
   return head+`<div class="hdtop hdkpi">${k("seit "+etoroSince(),tot)}${k("24 h",d1)}${k("7 Tage",d7)}</div>
@@ -1038,7 +1038,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"&&!sandboxed){navig
 let idleT;const backHome=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(TAB!=="home"&&!S.modal){TAB="home";render()}},120000)};
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,backHome,{passive:true}));
 /* Automatisches Update: prüft alle 10 Minuten, ob auf GitHub eine neuere Version liegt */
-const APP_VER="4.19";
+const APP_VER="4.20";
 function checkUpdate(){if(sandboxed||location.protocol!=="https:")return;fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/APP_VER="([\d.]+)"/);if(m&&m[1]!==APP_VER&&!S.modal){location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,600000);
 render();tick();setInterval(tick,15000);applyWake();

@@ -319,7 +319,7 @@ html.hub .panel{display:block;padding:3vh 3vw}
 .hchart .hbars{margin:0;position:relative;background:linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) 0 0/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) 0 50%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)) 0 100%/100% 1px no-repeat}
 .hy{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;color:var(--muted);font-size:1.9vh;font-weight:600;margin:-1vh 0;min-width:3.6vw}
 .hy span:first-child::after{content:" Wh";font-size:.8em}
-.hbl{padding-left:4.2vw}
+.hx{flex:none;min-height:0;margin:0 0 .4vh}.hx .hy{visibility:hidden;height:0;margin:0}.hx .hbl{flex:1;position:relative;height:2.4vh;display:block}.hx .hbl span{position:absolute;transform:translateX(-50%);white-space:nowrap}.hx .hbl span:first-child{transform:none}.hx .hbl span:last-child{transform:translateX(-100%)}
 
 .hbars i.st{display:flex;flex-direction:column-reverse;background:none;opacity:1;overflow:hidden;border-radius:.4vh .4vh 0 0}
 .hbars i.st u{display:block;text-decoration:none}
@@ -388,7 +388,7 @@ html.hub .hhours{margin-top:0}
 .hleft .hheat{background:linear-gradient(90deg,rgba(255,138,61,.18),rgba(255,255,255,.04) 70%);border-radius:1.6vh;padding:1.2vh 1vw;gap:1vw;display:flex;align-items:center}
 .hleft .hsun{gap:.6vw}.hleft .hsun>div{min-width:0;padding-left:.6vw;padding-right:.6vw}
 .hleft .hheat b{font-size:4.6vh}.hleft .hheat small{font-size:2vh}
-.hdtop{display:flex;align-items:baseline;gap:1.2vw;margin:.6vh 0}.hdkpi{gap:2.4vw}.hdkpi span{display:flex;flex-direction:column}.hdkpi small{color:var(--muted);font-size:1.9vh;font-weight:600}.hdkpi b{font-size:4.2vh;font-weight:600;white-space:nowrap}.hdkpi span:first-child b{font-size:5vh}.hdtop b{font-size:5vh;font-weight:600;white-space:nowrap}.hdtop small{color:var(--muted);font-size:2.2vh;font-weight:600}
+.hdtop{display:flex;align-items:baseline;gap:1.2vw;margin:.6vh 0}.hdkpi{gap:1.6vw;justify-content:space-between;min-width:0}.hdkpi span{min-width:0}.hdkpi span{display:flex;flex-direction:column}.hdkpi small{color:var(--muted);font-size:1.9vh;font-weight:600}.hdkpi b{font-size:3.8vh;font-weight:600;white-space:nowrap}.hdkpi span:first-child b{font-size:4.2vh}.hdtop b{font-size:5vh;font-weight:600;white-space:nowrap}.hdtop small{color:var(--muted);font-size:2.2vh;font-weight:600}
 .hdch{flex:1;min-height:0;display:flex;gap:.8vw}.hdy{display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:1.8vh;font-weight:600;padding:.4vh 0}.hdline{flex:1;min-width:0}
 
 /* v4.17 eToro-Hub-Seite */
@@ -923,7 +923,7 @@ function hubHTML(){
    <div class="hcard hen"><div class="hl">${ic("sun",22,2)}<span>Energie heute</span></div>
     <div class="hkpi"><div><small>Erzeugt</small><b style="color:#ffb547">${sv}<em>${su}</em></b></div><div><small>Verbraucht</small><b style="color:var(--cool)">${uv}<em>${uu}</em></b></div></div>
     <div class="hcmp"><div><i style="width:${(sol||0)/mx*100}%;background:#ffb547"></i></div><div><i style="width:${(use||0)/mx*100}%;background:var(--cool)"></i></div></div>
-    <div class="hchart"><div class="hy"><span>${top}</span><span>${top/2}</span><span>0</span></div><div class="hbars">${bars}</div></div><div class="hbl"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>${legend}
+    <div class="hchart"><div class="hy"><span>${top}</span><span>${top/2}</span><span>0</span></div><div class="hbars">${bars}</div></div><div class="hchart hx"><div class="hy"><span>${top}</span></div><div class="hbl">${[0,6,12,18,24].map(h=>`<span style="left:${h/24*100}%">${h}${h===24?" Uhr":""}</span>`).join("")}</div></div>${legend}
     <div class="hrows">
      ${row("sun","Solar jetzt",pv+" W","#ffb547")}
      ${(()=>{const dl=S.devices.find(d=>/^delta/i.test(d.n)&&d.batt!=null),db=dl?Math.round(dl.batt):null;const parts=[batt!=null?`STREAM ${batt} %`:null,db!=null?`DELTA ${db} %`:null].filter(Boolean);const low=[batt,db].filter(x=>x!=null);return row("batt","Akku",parts.length?parts.join(" · ")+(bw&&parts.length<2?bw>0?` · lädt ${bw} W`:` · entlädt ${-bw} W`:""):"–",low.length&&Math.max(...low)<15?"var(--red)":"var(--green)")})()}
@@ -1043,7 +1043,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"&&!sandboxed){navig
 let idleT;const backHome=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(TAB!=="home"&&!S.modal){TAB="home";render()}},120000)};
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,backHome,{passive:true}));
 /* Automatisches Update: prüft alle 10 Minuten, ob auf GitHub eine neuere Version liegt */
-const APP_VER="4.21";
+const APP_VER="4.22";
 function checkUpdate(){if(sandboxed||location.protocol!=="https:")return;fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/APP_VER="([\d.]+)"/);if(m&&m[1]!==APP_VER&&!S.modal){location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,600000);
 render();tick();setInterval(tick,15000);applyWake();

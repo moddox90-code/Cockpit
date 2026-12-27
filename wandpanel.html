@@ -669,14 +669,17 @@ const WMO=(c,day)=>c===0?[day===0?"moon":"sun",day===0?"Klar":"Sonnig"]:c<=2?[da
 async function loadWeather(){
   if(!cfg.city||sandboxed){S.weather=null;return}
   try{
-    const g=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=${encodeURIComponent(cfg.city)}`)).json();
-    const p=g.results&&g.results[0];if(!p)throw 0;
+    let p=null;try{p=JSON.parse(localStorage.getItem("geo_"+cfg.city)||"null")}catch(e){}
+    if(!p){try{const g=await(await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=${encodeURIComponent(cfg.city)}`)).json();p=g.results&&g.results[0];if(p){p={name:p.name,latitude:p.latitude,longitude:p.longitude};try{localStorage.setItem("geo_"+cfg.city,JSON.stringify(p))}catch(e){}}}catch(e){}}
+    if(!p&&/stockach/i.test(cfg.city))p={name:"Stockach",latitude:47.85,longitude:9.01};
+    if(!p)throw 0;
     const w=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&hourly=temperature_2m,weather_code,is_day&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code&forecast_days=3&forecast_hours=6&wind_speed_unit=ms&timezone=auto`)).json();
     S.weather={place:p.name,t:w.current.temperature_2m,feel:w.current.apparent_temperature,hum:w.current.relative_humidity_2m,wind:w.current.wind_speed_10m,code:w.current.weather_code,day:w.current.is_day,
       sunrise:w.daily&&w.daily.sunrise?w.daily.sunrise[0].slice(11,16):null,sunset:w.daily&&w.daily.sunset?w.daily.sunset[0].slice(11,16):null,
       hours:w.hourly.time.map((t,i)=>({h:t.slice(11,13)+" Uhr",t:w.hourly.temperature_2m[i],code:w.hourly.weather_code[i],day:w.hourly.is_day?w.hourly.is_day[i]:undefined})),
       days:(w.daily&&w.daily.time||[]).map((t,i)=>({d:t,max:w.daily.temperature_2m_max[i],min:w.daily.temperature_2m_min[i],code:w.daily.weather_code[i]}))};
-  }catch(e){S.weather=null}
+  }catch(e){if(!S.weather||Date.now()-(S.weatherAt||0)>3*3600e3)S.weather=null}
+  if(S.weather&&S.weather.t!=null)S.weatherAt=S.weatherAt&&S.weather===S._lw?S.weatherAt:Date.now();S._lw=S.weather;
   render();
 }
 
@@ -1043,7 +1046,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"&&!sandboxed){navig
 let idleT;const backHome=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{if(TAB!=="home"&&!S.modal){TAB="home";render()}},120000)};
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,backHome,{passive:true}));
 /* Automatisches Update: prüft alle 10 Minuten, ob auf GitHub eine neuere Version liegt */
-const APP_VER="4.22";
+const APP_VER="4.23";
 function checkUpdate(){if(sandboxed||location.protocol!=="https:")return;fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(h=>{const m=h.match(/APP_VER="([\d.]+)"/);if(m&&m[1]!==APP_VER&&!S.modal){location.replace(location.pathname+"?v="+m[1]+location.hash)}}).catch(()=>{})}
 setTimeout(checkUpdate,8000);setInterval(checkUpdate,600000);
 render();tick();setInterval(tick,15000);applyWake();
